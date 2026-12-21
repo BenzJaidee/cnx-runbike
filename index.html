@@ -92,6 +92,11 @@
 
   var ua = navigator.userAgent || '';
   var inApp = /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Messenger/i.test(ua);
+  // แอป Facebook/Messenger/Instagram/Line ใช้เฟรมซ้อนของ Google ไม่ได้ (จอดำ)
+  // จึงพาไปหน้า Apps Script โดยตรง ไม่ผ่านเฟรม
+  if (inApp) {
+    try { location.replace(target); return; } catch (e) { /* ใช้เฟรมต่อ */ }
+  }
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua);
 
