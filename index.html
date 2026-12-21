@@ -2,108 +2,167 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>cnx-run-bike-registration</title>
-<!-- Preconnect เพื่อลดเวลาเชื่อมต่อกับเซิร์ฟเวอร์ Google -->
-<link rel="preconnect" href="https://script.google.com">
-<link rel="preconnect" href="https://script.googleusercontent.com">
+<meta name="robots" content="noindex">
+<title>CNX RUN BIKE</title>
+<!-- ===== ตัวอย่างลิงก์ที่แสดงตอนแชร์ใน Facebook / LINE / Messenger =====
+     แก้ 3 ค่านี้ได้ตามต้องการ แล้วอัปโหลดไฟล์นี้ใหม่ (Facebook จำค่าเก่าไว้ ต้องไปกด "Scrape Again" ที่
+     https://developers.facebook.com/tools/debug/ ใส่ลิงก์เว็บของคุณ) -->
+<meta property="og:site_name" content="CNX RUN BIKE">
+<meta property="og:locale" content="th_TH">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CNX RUN BIKE — สมัครแข่งขันจักรยานทรงตัวเด็ก">
+<meta property="og:description" content="สมัครนักแข่ง ตรวจสอบรายชื่อ ดูตารางไซส์เสื้อและกำหนดการได้ที่นี่">
+<!-- รูปตัวอย่าง (ไม่บังคับ): ลบเครื่องหมายครอบหน้าและหลังบรรทัด og:image ด้านล่างออก แล้วใส่ลิงก์รูป https ขนาดแนะนำ 1200x630
+     วิธีง่ายสุด: ในหน้าแอดมิน แท็บ "หน้าโฮม" คัดลอกลิงก์จากช่องลิงก์ภาพของภาพพื้นหลังมาใส่ได้เลย -->
+<!-- <meta property="og:image" content="https://ใส่ลิงก์รูปที่นี่"> -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CNX RUN BIKE — สมัครแข่งขันจักรยานทรงตัวเด็ก">
 <style>
-  :root {
-    /* ระยะที่ดันแบนเนอร์ Google Apps Script ออกนอกจอ */
-    --banner-top: 0px;
-    --banner-bottom: 48px;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-    overscroll-behavior: none;
-    background: #000;
-    font-family: -apple-system, BlinkMacSystemFont, "Sukhumvit Set", Thonburi, "Leelawadee UI", "Noto Sans Thai", "Segoe UI", sans-serif;
-  }
-  .frame-wrapper {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-  }
-  #app-frame {
-    position: absolute;
-    left: 0;
-    top: calc(-1 * var(--banner-top));
-    width: 100%;
-    height: calc(100vh + var(--banner-top) + var(--banner-bottom));
-    height: calc(100dvh + var(--banner-top) + var(--banner-bottom));
-    border: 0;
-    display: block;
-  }
-  #loading-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    background: #000;
-    color: #fff;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
-  }
-  #loading-screen.fade-out { opacity: 0; visibility: hidden; }
-  .spinner {
-    width: 48px; height: 48px;
-    border: 5px solid #2c2c2e;
-    border-top-color: #c6283d;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  .app-name { font-size: 20px; font-weight: 700; color: #f5f5f7; }
-  .loading-text { font-size: 14px; color: #a1a1a6; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .spinner { animation-duration: 2s; }
-    #loading-screen { transition: none; }
-  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;color:#f5f5f7;
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Sukhumvit Set",Thonburi,"Leelawadee UI","Noto Sans Thai","Segoe UI",Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+  #frame{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;border:0;background:#000}
+  /* หน้า "กำลังโหลด" ต้องมองเห็นเสมอ ไม่ปล่อยจอดำเปล่า */
+  #loading{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .3s}
+  #loading.done{opacity:0;pointer-events:none}
+  .brand{font-size:30px;font-weight:800;letter-spacing:.04em}
+  .brand b{color:#d93a50}
+  .spin{width:34px;height:34px;border:4px solid rgba(255,255,255,.2);border-top-color:#f2c94c;border-radius:50%;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .muted{color:#a1a1a6;font-size:14px}
+  #help{display:none;max-width:420px;width:100%;margin-top:6px}
+  #help.show{display:block}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:10px;padding:10px 18px;border:0;border-radius:999px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 58%),#c6283d;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 0 #7d1a28,0 10px 18px rgba(0,0,0,.5)}
+  .btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 #7d1a28}
+  .btn.alt{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 58%),#3a3a3c;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 0 #111,0 10px 18px rgba(0,0,0,.5)}
+  /* แบนเนอร์เมื่อเปิดในแอป Facebook / Instagram / LINE */
+  #inapp{position:fixed;left:0;right:0;top:0;z-index:10;display:none;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#f2c94c;color:#1a1405;font-size:14px;font-weight:600;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  #inapp.show{display:flex;gap:10px;align-items:flex-start}
+  #inapp .t{flex:1}
+  #inapp a,#inapp button{color:#7d1a28;font:inherit;font-weight:800;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+  #inapp .x{flex:none;font-size:20px;line-height:1;text-decoration:none;color:#1a1405}
+  noscript{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
 </style>
 </head>
 <body>
 
-  <div id="loading-screen" role="status" aria-live="polite">
-    <div class="spinner"></div>
-    <div class="app-name">CNX RUN BIKE</div>
-    <div class="loading-text">กำลังเตรียมระบบสมัครนักแข่ง...</div>
+<div id="inapp" role="note">
+  <div class="t" id="inappText"></div>
+  <button class="x" id="inappClose" type="button" aria-label="ปิดข้อความ">×</button>
+</div>
+
+<div id="loading" role="status" aria-live="polite">
+  <div class="brand">CNX <b>RUN BIKE</b></div>
+  <div class="spin" id="spin"></div>
+  <div class="muted" id="loadText">กำลังเปิดระบบสมัครนักแข่ง...</div>
+
+  <div id="help">
+    <div class="muted" style="margin-bottom:4px">ถ้าหน้าเว็บไม่ขึ้น ลองวิธีนี้</div>
+    <a id="openChrome" class="btn" href="#" style="display:none">เปิดในเบราว์เซอร์ Chrome</a>
+    <button id="copyLink" class="btn alt" type="button">คัดลอกลิงก์ไปเปิดในเบราว์เซอร์</button>
+    <a id="openDirect" class="btn alt" href="#">เปิดหน้าเว็บโดยตรง</a>
+    <button id="reload" class="btn alt" type="button">โหลดใหม่</button>
+    <button id="dismiss" class="btn alt" type="button">ปิดหน้านี้ แล้วดูเว็บต่อ</button>
+    <div class="muted" id="iosTip" style="display:none;margin-top:12px">iPhone: กดปุ่ม ⋯ (หรือ ⋮) มุมจอ แล้วเลือก "เปิดในเบราว์เซอร์" หรือ "Open in Safari"</div>
   </div>
+</div>
 
-  <div class="frame-wrapper">
-    <iframe
-      id="app-frame"
-      src="https://script.google.com/macros/s/AKfycby0-EZpBeir6TtyazZ2pneGKgoJ0C7mxtuUqcIpZ8pGqnp3LtaPXprKvxPkob3h_TWrjA/exec"
-      title="cnx-run-bike-registration"
-      allow="fullscreen; clipboard-write"
-      allowfullscreen
-      referrerpolicy="no-referrer-when-downgrade">
-    </iframe>
-  </div>
+<noscript>กรุณาเปิดใช้งาน JavaScript เพื่อใช้งานระบบสมัครนักแข่ง</noscript>
 
-  <script>
-    (function () {
-      var loader = document.getElementById('loading-screen');
-      var frame  = document.getElementById('app-frame');
-      var done = false;
+<script>
+(function () {
+  'use strict';
 
-      function hideLoader() {
-        if (done) return;
-        done = true;
-        loader.classList.add('fade-out');
-        setTimeout(function () { loader.remove(); }, 600);
-      }
+  // ลิงก์ Web App ของ Apps Script (ลงท้าย /exec)
+  var APPS_URL = 'https://script.google.com/macros/s/AKfycbzRRCclSRHwzygbyeKR9UwoL_2kplMaS_jTtZL3D1bGXjrHIFfrSCmvhA2eVe15pSST/exec';
 
-      frame.addEventListener('load', function () { setTimeout(hideLoader, 300); });
-      setTimeout(hideLoader, 8000); // กันค้างถ้า load event ไม่ยิง
-    })();
-  </script>
+  var READY_TIMEOUT_MS = 8000;   // รอนานเท่านี้แล้วยังไม่ขึ้น ให้แสดงปุ่มช่วยเหลือ
+
+  // ส่งต่อพารามิเตอร์ เช่น ?page=payment&token=... ไปให้ Apps Script (ลิงก์ในอีเมลใช้งานได้)
+  var search = location.search || '';
+  var target = APPS_URL + search;
+  var pageUrl = location.href;
+
+  var ua = navigator.userAgent || '';
+  var inApp = /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Messenger/i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+  function $(id) { return document.getElementById(id); }
+
+  var loading = $('loading');
+  var help = $('help');
+  var ready = false;
+
+  /* ----- ปุ่มช่วยเหลือ ----- */
+  $('openDirect').href = target;
+  $('openDirect').target = '_top';
+
+  if (isAndroid) {
+    // เปิดใน Chrome ผ่าน intent (ไม่รองรับ iOS)
+    var u = location.host + location.pathname + search;
+    var a = $('openChrome');
+    a.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;end';
+    a.style.display = 'flex';
+  }
+  if (isIOS) $('iosTip').style.display = 'block';
+
+  $('copyLink').addEventListener('click', function () {
+    var btn = this;
+    function done(ok) {
+      btn.textContent = ok ? 'คัดลอกลิงก์แล้ว นำไปวางในเบราว์เซอร์ได้เลย' : 'คัดลอกไม่ได้ กดค้างที่ช่องแล้วคัดลอกเอง';
+      if (!ok) window.prompt('คัดลอกลิงก์นี้', pageUrl);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pageUrl).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = pageUrl; document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  });
+
+  $('reload').addEventListener('click', function () { location.reload(); });
+  $('dismiss').addEventListener('click', function () { markReady(); });
+
+  /* ----- เฟรม Apps Script ----- */
+  function markReady() {
+    if (ready) return;
+    ready = true;
+    loading.classList.add('done');
+    setTimeout(function () { loading.style.display = 'none'; }, 350);
+  }
+
+  // หน้าใน Apps Script ส่งข้อความ {cnx:'ready'} มาเมื่อโหลดเสร็จ
+  window.addEventListener('message', function (ev) {
+    if (ev && ev.data && ev.data.cnx === 'ready') markReady();
+  });
+
+  var frame = document.createElement('iframe');
+  frame.id = 'frame';
+  frame.title = 'CNX RUN BIKE';
+  frame.setAttribute('allow', 'fullscreen');
+  frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+  frame.src = target;
+  document.body.insertBefore(frame, loading);
+
+  // ถ้าครบเวลาแล้วยังไม่โหลด ไม่ปล่อยให้จอดำ: แสดงตัวช่วยและเก็บเฟรมไว้รอต่อ
+  setTimeout(function () {
+    if (ready) return;
+    $('spin').style.display = 'none';
+    $('loadText').textContent = 'หน้าเว็บโหลดช้ากว่าปกติ';
+    help.classList.add('show');
+    loading.style.background = 'rgba(0,0,0,.92)';
+  }, READY_TIMEOUT_MS);
+})();
+</script>
 </body>
 </html>
