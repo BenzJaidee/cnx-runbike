@@ -19,6 +19,8 @@
 <!-- <meta property="og:image" content="https://ใส่ลิงก์รูปที่นี่"> -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CNX RUN BIKE — สมัครแข่งขันจักรยานทรงตัวเด็ก">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#000;color:#f5f5f7;
@@ -81,7 +83,7 @@
   // ลิงก์ Web App ของ Apps Script (ลงท้าย /exec)
   var APPS_URL = 'https://script.google.com/macros/s/AKfycbzoFQcO_3bjRA44HAtx013Qjiqx87Tu6-klZizy0scELer8WVRnKGlAnBkgrzNDV6UQCw/exec';
 
-  var READY_TIMEOUT_MS = 8000;   // รอนานเท่านี้แล้วยังไม่ขึ้น ให้แสดงปุ่มช่วยเหลือ
+  var READY_TIMEOUT_MS = 30000;   // รอนานเท่านี้แล้วยังไม่ขึ้น ให้แสดงปุ่มช่วยเหลือ
 
   // ส่งต่อพารามิเตอร์ เช่น ?page=payment&token=... ไปให้ Apps Script (ลิงก์ในอีเมลใช้งานได้)
   var search = location.search || '';
@@ -90,6 +92,11 @@
 
   var ua = navigator.userAgent || '';
   var inApp = /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Messenger/i.test(ua);
+  // แอป Facebook/Messenger/Instagram/Line ใช้เฟรมซ้อนของ Google ไม่ได้ (จอดำ)
+  // จึงพาไปหน้า Apps Script โดยตรง ไม่ผ่านเฟรม
+  if (inApp) {
+    try { location.replace(target); return; } catch (e) { /* ใช้เฟรมต่อ */ }
+  }
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua);
 
@@ -151,6 +158,7 @@
   frame.title = 'CNX RUN BIKE';
   frame.setAttribute('allow', 'fullscreen');
   frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+  frame.addEventListener('load', function () { setTimeout(markReady, 400); });
   frame.src = target;
   document.body.insertBefore(frame, loading);
 
